@@ -27,10 +27,10 @@
   今天没有 publish_date+2 == 今天 的篇 -> 输出「无到期篇，跳过」，退出码 0
   正常 -> 每篇追加 1 行，退出码 0
 
-测试稿排除（07 号 4.6，硬要求）：
-  key 以 "chain-test:" 开头，或 note / title 含「勿发」-> 不进台账。
-  当前 drafts.jsonl 唯一记录就是链路测试稿，不过滤则 2026-11-14 00:40
-  会写出第一行假台账。
+测试稿排除（07 号 4.6，硬要求；2026-11-12 扩 drill: 前缀）：
+  key 以 "chain-test:" 或 "drill:" 开头，或 note / title 含「勿发」-> 不进台账。
+  当前 drafts.jsonl 有链路测试稿（chain-test:）与生图演练稿（drill:）各一篇，
+  publish_date 均为 2026-11-12；不过滤则 2026-11-14 00:40 会写出前两行假台账。
 
 ⚠ 规范矛盾点（实现取舍，需要 growth-analyst 确认）：
   07 号 3.2 给的字段值 window_end = D+1 23:59:59，而 3.3 规则 8 要求
@@ -77,7 +77,7 @@ WINDOW_END_INCLUSIVE = True   # 见文件头「规范矛盾点」；改 False �
 DIRECTION_THRESHOLD = 0.20    # ±0.2% 分组阈值（growth-analyst 55 个内容日实测定档）
 DIFF_THRESHOLD = 0.20         # 20% 无差异阈值
 COLD_START_ROWS = 4           # 前 4 篇只记录
-TEST_KEY_PREFIX = "chain-test:"
+TEST_KEY_PREFIXES = ("chain-test:", "drill:")  # 2026-11-12 补 drill:（生图演练稿）
 TEST_MARK = u"勿发"
 METRIC = "wechat_visitors_in_group"
 TIMEZONE_SUFFIX = "+08:00"    # 服务器为 CST（date 与 systemd 均验证过）
@@ -164,7 +164,9 @@ def parse_hhmm(value):
 def is_test_draft(d):
     key = str(d.get("key") or "")
     blob = u"%s %s" % (d.get("note") or "", d.get("title") or "")
-    return key.startswith(TEST_KEY_PREFIX) or (TEST_MARK in blob)
+    if key.startswith(TEST_KEY_PREFIXES):
+        return True
+    return TEST_MARK in blob
 
 
 def market_direction(pct):
