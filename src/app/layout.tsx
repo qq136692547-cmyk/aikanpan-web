@@ -59,7 +59,13 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     images: ["/og-cover.png"],
   },
-  other: { dateModified: "2026-08-10" },
+  // ⚠️ 不要在这里写 other: { dateModified: ... }。
+  // 这里曾硬编码 "2026-08-10"，根 layout 会把它注入全站每一个页面，等于告诉搜索引擎
+  // 「184 个页面最后一次更新都是 2026-08-10」——三个月不动是明确的时效性负面信号，
+  // 而且与各页自己的 JSON-LD dateModified 自相矛盾
+  // （2026-11-15 百度抓取诊断抓到的原文里，meta dateModified=2026-08-10 与
+  //   JSON-LD dateModified=2026-11-15T15:30 同时存在）。
+  // 页面级更新时间一律由该页自己的 JSON-LD 表达，根 layout 不写全局日期。
 };
 
 export default function RootLayout({
