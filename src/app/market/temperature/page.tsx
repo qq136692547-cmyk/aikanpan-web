@@ -47,13 +47,14 @@ function trendClass(value: number) {
 export default async function MarketTemperaturePage() {
   const temperature = await api.getMarketTemperature(false);
   const dimensions = Object.values(temperature.dimensions);
-  const updatedAt = new Date().toISOString();
+  // 同 fund-flow：动态时间戳配合 revalidate 会持续向爬虫发「有新内容」信号，改为交易日固定时刻。
+  const updatedAt = `${new Date().toISOString().slice(0, 10)}T15:30:00+08:00`;
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "WebPage",
     name: "A股市场温度 · 爱看盘",
     description: `当前A股市场温度 ${temperature.score}，状态为${temperature.label}。`,
-    dateModified: temperature.generated_at,
+    dateModified: updatedAt,
     isPartOf: { "@type": "WebSite", name: "爱看盘", url: "https://aikanpan.top" },
   };
 

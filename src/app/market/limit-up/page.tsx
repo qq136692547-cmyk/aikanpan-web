@@ -35,7 +35,9 @@ export default async function LimitUpPage() {
   const down = dashboard.limit_down_count;
   const total = up + down;
   const ratio = total > 0 ? (up / total) * 100 : 0;
-  const updatedAt = new Date().toISOString();
+  // 同 fund-flow：时间戳若用 new Date()，配合 revalidate 会让可见文本每分钟变一次，
+  // 爬虫据此判定「有新内容」而反复回访。改为交易日固定时刻，一天只变一次。
+  const updatedAt = `${new Date().toISOString().slice(0, 10)}T15:30:00+08:00`;
   const sentiment = up > down * 2 ? "多头主导"
     : up > down ? "情绪偏多"
     : down > up * 2 ? "空头主导"
@@ -46,7 +48,8 @@ export default async function LimitUpPage() {
     "@type": "WebPage",
     name: "今日涨停板复盘 · 爱看盘",
     description: `今日A股涨停 ${up} 只、跌停 ${down} 只，市场情绪${sentiment}。`,
-    dateModified: dashboard.market_updated_at,
+    // market_updated_at 只有时分（如 "23:21"），不是合法的 ISO 时间，会让结构化数据校验失败。
+    dateModified: updatedAt,
     isPartOf: { "@type": "WebSite", name: "爱看盘", url: "https://aikanpan.top" },
   };
 

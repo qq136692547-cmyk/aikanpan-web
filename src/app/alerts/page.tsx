@@ -7,7 +7,8 @@ import { buildOpenGraph } from "@/lib/open-graph";
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 
-export const revalidate = 15;
+// 登录后页面，爬虫无收益；原来 15 秒会让它被高频回访。
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: "智能盯盘",

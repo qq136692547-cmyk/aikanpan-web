@@ -254,7 +254,10 @@ export default async function ReviewDatePage({ params }: { params: Promise<{ dat
     "@type": "Article",
     headline: `${formatChineseDate(date)} A股复盘`,
     datePublished: `${date}T15:30:00+08:00`,
-    dateModified: new Date().toISOString(),
+    // 历史复盘页的内容在当天收盘后即定格。原来写 new Date() 会让每篇复盘永远「刚刚更新」，
+    // 爬虫据此反复回访（实测 /review/2026-11-04/ 被单独抓 64 次、/2026-11-06/ 44 次，
+    // 而其余 87 篇几乎没被碰过），把抓取配额耗在少数几篇上。
+    dateModified: `${date}T15:30:00+08:00`,
     author: { "@type": "Organization", name: "爱看盘" },
     publisher: { "@type": "Organization", name: "爱看盘", url: "https://aikanpan.top" },
     description: `${date} A股涨停 ${up} 只、跌停 ${down} 只，${sentiment}。`,

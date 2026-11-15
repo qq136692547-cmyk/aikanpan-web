@@ -13,7 +13,8 @@ import { marketFromSearchParams } from "@/lib/market";
 import { buildOpenGraph } from "@/lib/open-graph";
 import type { Metadata } from "next";
 
-export const revalidate = 30;
+// 首页曾设 30 秒，配合动态时间戳会持续向爬虫发更新信号（实测 bingbot 13 天抓首页 730 次，占 29%）。
+export const revalidate = 120;
 
 export const metadata: Metadata = {
   // 用 absolute 绕开 layout 的 "%s · 爱看盘" 模板，避免品牌词重复出现，

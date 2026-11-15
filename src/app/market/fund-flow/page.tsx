@@ -6,7 +6,8 @@ import { GeoArticleSchema, GeoByline, GeoFaqSection, GeoReferences } from "@/com
 import { BreadcrumbSchema } from "@/components/seo/breadcrumb-schema";
 import type { Metadata } from "next";
 
-export const revalidate = 60;
+// 资金流向收盘后即定格，600 秒足够；原来的 60 秒配合动态时间戳会持续向爬虫发「有新内容」信号。
+export const revalidate = 600;
 
 export const metadata: Metadata = {
   title: "板块资金流向",
@@ -33,13 +34,18 @@ export default async function FundFlowPage() {
   const sectors = (sectorsData.sectors ?? []).filter((sector) => Number.isFinite(sector.main_net_inflow));
   const inflow = [...sectors].sort((a, b) => (b.main_net_inflow ?? 0) - (a.main_net_inflow ?? 0)).slice(0, 12);
   const outflow = [...sectors].sort((a, b) => (a.main_net_inflow ?? 0) - (b.main_net_inflow ?? 0)).slice(0, 12);
-  const updatedAt = new Date().toISOString();
+  // 时间戳必须取自「数据本身的更新日」，绝不能用 new Date()：
+  // 该页 revalidate 会周期性重渲染，new Date() 会让可见文本「数据更新时间」每分钟变一次，
+  // 爬虫每次访问都判定为有更新，形成高频回访死循环（实测 bingbot 13 天抓本页 1290 次，
+  // 占全站抓取量 51%，把个股页/复盘页的抓取配额挤到每页不足 2 次）。
+  // 收盘后数据即定格，用交易日 15:30 作为稳定标识。
+  const updatedAt = `${northbound.date || new Date().toISOString().slice(0, 10)}T15:30:00+08:00`;
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "WebPage",
     name: "板块资金流向 · 爱看盘",
     description: "A股行业板块主力资金净流入与净流出排行，以及北向资金概览。",
-    dateModified: new Date().toISOString(),
+    dateModified: updatedAt,
     isPartOf: { "@type": "WebSite", name: "爱看盘", url: "https://aikanpan.top" },
   };
 
