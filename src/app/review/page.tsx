@@ -15,6 +15,7 @@ import { marketFromSearchParams } from "@/lib/market";
 import { buildOpenGraph } from "@/lib/open-graph";
 import { marketPhaseText, marketPhaseLive } from "@/lib/market-status";
 import { getExistingReviewDates } from "@/lib/review-dates";
+import { stockHref } from "@/lib/stock-seo";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -477,16 +478,28 @@ export default async function ReviewPage({
             <span className="text-[11px] text-neo-up" style={{ fontFamily: 'var(--font-inter), system-ui' }}>{dashboard.limit_up.length} 只</span>
           </div>
           <div className="max-h-96 overflow-y-auto scrollbar-thin">
-            {dashboard.limit_up.map((s) => (
-              <a key={s.code} href={`/stock/${s.code.replace(/\./, "")}/`} className="transition-colors hover-neo-inset flex items-center gap-2 neo-inset px-3 py-1.5 last:border-b-0">
-                <div className="flex flex-1 flex-col">
-                  <span className="truncate text-[13px] font-medium text-neo-ink">{s.name}</span>
-                  <span className="text-[10px] text-neo-dim" style={{ fontFamily: 'var(--font-inter), system-ui' }}>{s.code}</span>
-                </div>
-                <span className="text-right text-[13px] text-neo-up" style={{ fontFamily: 'var(--font-inter), system-ui' }}>{s.price.toFixed(2)}</span>
-                <span className="w-20 text-right text-[13px] text-neo-up" style={{ fontFamily: 'var(--font-inter), system-ui' }}>{formatPct(s.pct)}</span>
-              </a>
-            ))}
+            {dashboard.limit_up.map((s) => {
+              // 2026-11-15：只有白名单内的股票页可收录，其余一律 noindex。
+              // 对 noindex 页建链 = 权重丢地上 + 白耗抓取配额（实测 /review/ 90 个个股链接里 87 个无效）。
+              // stockHref 不可收录时返回 null，这里渲染纯文本。
+              const href = stockHref(s.code);
+              const rowCls = "transition-colors hover-neo-inset flex items-center gap-2 neo-inset px-3 py-1.5 last:border-b-0";
+              const body = (
+                <>
+                  <div className="flex flex-1 flex-col">
+                    <span className="truncate text-[13px] font-medium text-neo-ink">{s.name}</span>
+                    <span className="text-[10px] text-neo-dim" style={{ fontFamily: 'var(--font-inter), system-ui' }}>{s.code}</span>
+                  </div>
+                  <span className="text-right text-[13px] text-neo-up" style={{ fontFamily: 'var(--font-inter), system-ui' }}>{s.price.toFixed(2)}</span>
+                  <span className="w-20 text-right text-[13px] text-neo-up" style={{ fontFamily: 'var(--font-inter), system-ui' }}>{formatPct(s.pct)}</span>
+                </>
+              );
+              return href ? (
+                <a key={s.code} href={href} className={rowCls}>{body}</a>
+              ) : (
+                <div key={s.code} className={rowCls}>{body}</div>
+              );
+            })}
           </div>
         </div>
         <div className="overflow-hidden neo-card-sm">
@@ -495,16 +508,26 @@ export default async function ReviewPage({
             <span className="text-[11px] text-neo-down" style={{ fontFamily: 'var(--font-inter), system-ui' }}>{dashboard.limit_down.length} 只</span>
           </div>
           <div className="max-h-96 overflow-y-auto scrollbar-thin">
-            {dashboard.limit_down.map((s) => (
-              <a key={s.code} href={`/stock/${s.code.replace(/\./, "")}/`} className="transition-colors hover-neo-inset flex items-center gap-2 neo-inset px-3 py-1.5 last:border-b-0">
-                <div className="flex flex-1 flex-col">
-                  <span className="truncate text-[13px] font-medium text-neo-ink">{s.name}</span>
-                  <span className="text-[10px] text-neo-dim" style={{ fontFamily: 'var(--font-inter), system-ui' }}>{s.code}</span>
-                </div>
-                <span className="text-right text-[13px] text-neo-down" style={{ fontFamily: 'var(--font-inter), system-ui' }}>{s.price.toFixed(2)}</span>
-                <span className="w-20 text-right text-[13px] text-neo-down" style={{ fontFamily: 'var(--font-inter), system-ui' }}>{formatPct(s.pct)}</span>
-              </a>
-            ))}
+            {dashboard.limit_down.map((s) => {
+              // 同涨停板：白名单外不建链（指向 noindex 页等于白漏权重）。
+              const href = stockHref(s.code);
+              const rowCls = "transition-colors hover-neo-inset flex items-center gap-2 neo-inset px-3 py-1.5 last:border-b-0";
+              const body = (
+                <>
+                  <div className="flex flex-1 flex-col">
+                    <span className="truncate text-[13px] font-medium text-neo-ink">{s.name}</span>
+                    <span className="text-[10px] text-neo-dim" style={{ fontFamily: 'var(--font-inter), system-ui' }}>{s.code}</span>
+                  </div>
+                  <span className="text-right text-[13px] text-neo-down" style={{ fontFamily: 'var(--font-inter), system-ui' }}>{s.price.toFixed(2)}</span>
+                  <span className="w-20 text-right text-[13px] text-neo-down" style={{ fontFamily: 'var(--font-inter), system-ui' }}>{formatPct(s.pct)}</span>
+                </>
+              );
+              return href ? (
+                <a key={s.code} href={href} className={rowCls}>{body}</a>
+              ) : (
+                <div key={s.code} className={rowCls}>{body}</div>
+              );
+            })}
           </div>
         </div>
       </section>

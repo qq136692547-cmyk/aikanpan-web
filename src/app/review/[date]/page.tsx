@@ -1,4 +1,5 @@
 import { MarketPageFrame, MarketPageHeader, MarketPageSection } from "@/components/market/market-page-shell";
+import { stockHref } from "@/lib/stock-seo";
 import { GeoByline, GeoFaqSection, GeoReferences } from "@/components/seo/geo-content";
 import { BreadcrumbSchema } from "@/components/seo/breadcrumb-schema";
 import { api, type DailyReview, type LimitStock } from "@/lib/api";
@@ -145,19 +146,27 @@ function LimitTable({ title, stocks, type }: { title: string; stocks: LimitStock
             </tr>
           </thead>
           <tbody>
-            {stocks.slice(0, 30).map((stock) => (
+            {stocks.slice(0, 30).map((stock) => {
+              // 2026-11-15：白名单外不建链。原来对全部涨跌停股硬拼 /stock/，实测 30 条里绝大多数 noindex。
+              const href = stockHref(stock.code);
+              const cellCls = "flex min-h-11 flex-col justify-center";
+              const inner = (
+                <>
+                  <span className="truncate text-[13px] font-medium text-neo-ink">{stock.name}</span>
+                  <span className="text-[10px] text-neo-dim">{stock.code}</span>
+                </>
+              );
+              return (
               <tr key={stock.code} className="transition-colors hover-neo-inset">
                 <td className="px-3 py-1.5">
-                  <Link href={`/stock/${stock.code.replace(/\./, "")}/`} className="flex min-h-11 flex-col justify-center">
-                    <span className="truncate text-[13px] font-medium text-neo-ink">{stock.name}</span>
-                    <span className="text-[10px] text-neo-dim">{stock.code}</span>
-                  </Link>
+                  {href ? <Link href={href} className={cellCls}>{inner}</Link> : <div className={cellCls}>{inner}</div>}
                 </td>
                 <td className="px-3 py-1.5 text-right text-[13px] text-neo-ink">{formatPrice(stock.price)}</td>
                 <td className={`px-3 py-1.5 text-right text-[13px] ${trendClass(stock.pct)}`}>{formatPct(stock.pct)}</td>
                 <td className="hidden px-3 py-1.5 text-right text-[11px] text-neo-mid sm:table-cell">{stock.tag}</td>
               </tr>
-            ))}
+              );
+            })}
           </tbody>
         </table>
       </div>
