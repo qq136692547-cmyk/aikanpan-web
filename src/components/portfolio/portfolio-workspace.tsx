@@ -159,7 +159,7 @@ export function PortfolioWorkspace({ market = "cn" }: { market?: "cn" | "us" }) 
       const result = await api.getPortfolioReview();
       setPortfolioReview(result);
     } catch (err) {
-      setActionError(err instanceof Error ? err.message : "组合诊断失败");
+      setActionError(err instanceof Error ? err.message : "组合数据解读失败");
     } finally {
       setPortfolioReviewLoading(false);
     }
@@ -348,9 +348,9 @@ export function PortfolioWorkspace({ market = "cn" }: { market?: "cn" | "us" }) 
 
       <section className="neo-card p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-[14px] font-semibold text-neo-ink">AI 组合诊断</h2>
+          <h2 className="text-[14px] font-semibold text-neo-ink">AI 组合数据解读</h2>
           <button onClick={loadPortfolioReview} disabled={portfolioReviewLoading} className="neo-btn-primary rounded-md px-3 py-1.5 text-[12px] font-medium disabled:opacity-60">
-            {portfolioReviewLoading ? "生成中…" : portfolioReview ? "重新生成" : "生成诊断"}
+            {portfolioReviewLoading ? "生成中…" : portfolioReview ? "重新生成" : "生成解读"}
           </button>
         </div>
         {portfolioReviewLoading && !portfolioReview ? (
@@ -362,13 +362,13 @@ export function PortfolioWorkspace({ market = "cn" }: { market?: "cn" | "us" }) 
         ) : portfolioReview ? (
           <p className="mt-3 whitespace-pre-wrap text-[13px] leading-relaxed text-neo-mid">{portfolioReview.content}</p>
         ) : (
-          <p className="mt-3 text-[12px] text-neo-mid">暂无组合诊断，点击生成后展示集中度与风险分析</p>
+          <p className="mt-3 text-[12px] text-neo-mid">暂无组合数据解读，点击生成后展示集中度与风险分析</p>
         )}
         <AIEvidencePanel evidence={portfolioReview?.evidence} />
         {portfolioReview && <AiDisclaimer className="mt-2" />}
       </section>
 
-      <AIHistoryPanel kind="portfolio_review" title="组合诊断历史" />
+      <AIHistoryPanel kind="portfolio_review" title="组合数据解读历史" />
 
 
       <section className="neo-card p-5">

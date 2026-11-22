@@ -26,7 +26,7 @@ export function HomeContent() {
         <ul className="mt-3 space-y-2 text-sm text-neo-mid">
           <li className="flex gap-2"><span className="text-brand">●</span><span><strong className="text-neo-ink">实时行情</strong>：三大指数、涨跌停个股、强势行业板块，一屏概览</span></li>
           <li className="flex gap-2"><span className="text-brand">●</span><span><strong className="text-neo-ink">AI 复盘</strong>：收盘后自动生成市场摘要、风险提示与明日关注点</span></li>
-          <li className="flex gap-2"><span className="text-brand">●</span><span><strong className="text-neo-ink">个股诊断</strong>：输入代码即可获得 AI 结构化评分与状态判断</span></li>
+          <li className="flex gap-2"><span className="text-brand">●</span><span><strong className="text-neo-ink">个股数据解读</strong>：输入代码即可获得 AI 结构化评分与状态判断</span></li>
           <li className="flex gap-2"><span className="text-brand">●</span><span><strong className="text-neo-ink">智能盯盘</strong>：用自然语言创建盯盘任务（「贵州茅台跌破 1600 就提醒我」），页面打开时轮询触发记录</span></li>
           <li className="flex gap-2"><span className="text-brand">●</span><span><strong className="text-neo-ink">美股研究台</strong>：自选股、盘前计划、公司档案、投资论点与 AI 评分</span></li>
         </ul>
@@ -38,7 +38,7 @@ export function HomeContent() {
           <li className="flex gap-3"><span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand/20 text-xs font-bold text-brand">1</span><span><strong className="text-neo-ink">开盘前</strong>：打开首页查看市场温度和隔夜美股表现，判断今日市场环境</span></li>
           <li className="flex gap-3"><span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand/20 text-xs font-bold text-brand">2</span><span><strong className="text-neo-ink">盘中</strong>：在盯盘页设置条件提醒，页面打开时接收浏览器通知，也可绑定邮箱开启邮件、绑定手机号开启短信提醒</span></li>
           <li className="flex gap-3"><span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand/20 text-xs font-bold text-brand">3</span><span><strong className="text-neo-ink">收盘后</strong>：打开复盘页，读 AI 生成的当日市场总结和涨跌停分析</span></li>
-          <li className="flex gap-3"><span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand/20 text-xs font-bold text-brand">4</span><span><strong className="text-neo-ink">选股时</strong>：在搜索页输入股票代码，获取 AI 结构化诊断和评分</span></li>
+          <li className="flex gap-3"><span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand/20 text-xs font-bold text-brand">4</span><span><strong className="text-neo-ink">选股时</strong>：在搜索页输入股票代码，获取 AI 结构化解读和评分</span></li>
           <li className="flex gap-3"><span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand/20 text-xs font-bold text-brand">5</span><span><strong className="text-neo-ink">睡前</strong>：在研究台更新投资论点，美股夜盘数据次日同步</span></li>
         </ol>
       </div>
@@ -57,7 +57,7 @@ export function HomeContent() {
             <tbody className="divide-y divide-white/5">
               <tr><td className="py-2 pr-4">实时行情</td><td className="py-2 px-4">✓</td><td className="py-2 px-4">✓</td></tr>
               <tr><td className="py-2 pr-4">研究记录与导出</td><td className="py-2 px-4">绑定邮箱/手机号后支持</td><td className="py-2 px-4">绑定邮箱/手机号后支持</td></tr>
-              <tr><td className="py-2 pr-4">AI 复盘 / 个股诊断 / 批量评分</td><td className="py-2 px-4">每天可完成 3 次 AI 分析</td><td className="py-2 px-4">每日可反复复盘、诊断与批量评分（上限 500 次）</td></tr>
+              <tr><td className="py-2 pr-4">AI 复盘 / 个股数据解读 / 批量评分</td><td className="py-2 px-4">每天可完成 3 次 AI 分析</td><td className="py-2 px-4">每日可反复复盘、解读与批量评分（上限 500 次）</td></tr>
               <tr><td className="py-2 pr-4">智能盯盘提醒</td><td className="py-2 px-4">1 条任务 · 浏览器通知</td><td className="py-2 px-4">10 条任务 · 邮件/短信触达</td></tr>
               <tr><td className="py-2 pr-4">方案规格</td><td className="py-2 px-4">—</td><td className="py-2 px-4">90 天季卡（更多：30 天 / 365 天），不自动续费</td></tr>
             </tbody>

@@ -38,7 +38,7 @@ const articleSchema = {
   "@context": "https://schema.org",
   "@type": "Article",
   headline: "爱看盘：AI 驱动的 A 股、港股与美股每日复盘工作台",
-  description: "爱看盘是一款开源行情数据与研究辅助工具，覆盖 A 股沪深京市场与美股主流标的，提供实时行情、AI 复盘、个股诊断、智能盯盘与研究台。",
+  description: "爱看盘是一款开源行情数据与研究辅助工具，覆盖 A 股沪深京市场与美股主流标的，提供实时行情、AI 复盘、个股数据解读、智能盯盘与研究台。",
   author: { "@type": "Person", name: "爱看盘团队" },
   publisher: { "@id": "https://aikanpan.top/#organization" },
   datePublished: "2026-08-10",
@@ -65,7 +65,7 @@ const howToSchema = {
     { "@type": "HowToStep", position: 1, name: "开盘前查看市场温度", text: "打开首页查看市场温度和隔夜美股表现，了解今日市场环境" },
     { "@type": "HowToStep", position: 2, name: "盘中设置盯盘提醒", text: "在盯盘页设置条件提醒，页面打开时接收浏览器通知，也可绑定手机号开启短信" },
     { "@type": "HowToStep", position: 3, name: "收盘后阅读 AI 复盘", text: "打开复盘页，读 AI 生成的当日市场总结和涨跌停分析" },
-    { "@type": "HowToStep", position: 4, name: "选股时使用 AI 诊断", text: "在搜索页输入股票代码，获取 AI 结构化诊断和评分" },
+    { "@type": "HowToStep", position: 4, name: "选股时使用 AI 数据解读", text: "在搜索页输入股票代码，获取 AI 结构化解读和评分" },
     { "@type": "HowToStep", position: 5, name: "睡前更新研究论点", text: "在研究台更新投资论点，美股夜盘数据次日同步" },
   ],
 };

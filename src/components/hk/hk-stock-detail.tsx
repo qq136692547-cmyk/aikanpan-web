@@ -246,7 +246,7 @@ export function HkStockDetail({
       {/* 技术指标四联盒 (MACD / KDJ / RSI / BOLL) */}
       {indicators && (
         <BentoCard
-          title="量化技术指标诊断"
+          title="量化技术指标解读"
           icon={<LineChart className="h-4 w-4 text-cyan-400" />}
           subtitle="MACD · KDJ · RSI · BOLL 多周期模型"
         >

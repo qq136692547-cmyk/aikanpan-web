@@ -178,7 +178,7 @@ export function AIComment({ code, market = "cn", initialData }: AICommentProps) 
           <div className="flex items-center gap-2">
             <span className="flex items-center gap-1.5 rounded-full bg-neo-primary-soft px-2.5 py-1 text-[11px] font-semibold text-neo-primary">
               <Sparkles size={13} />
-              AI 智能诊断
+              AI 智能解读
             </span>
             <span className="text-xs text-neo-dim">基于大模型与量化指标深度剖析</span>
           </div>
@@ -187,7 +187,7 @@ export function AIComment({ code, market = "cn", initialData }: AICommentProps) 
             className="neo-btn-primary flex items-center gap-1.5 rounded-md px-4 py-1.5 text-xs font-medium transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0"
           >
             <Sparkles size={13} />
-            生成诊断报告
+            生成解读报告
           </button>
         </div>
         <p className="mt-3 text-xs leading-relaxed text-neo-dim">
@@ -224,7 +224,7 @@ export function AIComment({ code, market = "cn", initialData }: AICommentProps) 
         <div className="flex items-center justify-between">
           <span className="flex items-center gap-1.5 rounded-full bg-neo-primary-soft px-2.5 py-1 text-[11px] font-semibold text-neo-primary">
             <Sparkles size={13} />
-            AI 诊断
+            AI 数据解读
           </span>
           {/* 额度耗尽时不渲染「重试」：额度按自然日 0 点重置，此刻重试必然还是 429。
               11-03 实测有访客在这里连点 7 次、间隔 2–6 秒，每点一次白发一次请求。

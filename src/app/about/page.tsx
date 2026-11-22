@@ -56,10 +56,10 @@ export default function AboutPage() {
             {[
               { title: "实时行情", desc: "三大指数、涨跌停个股、行业板块" },
               { title: "AI 复盘", desc: "AI 生成市场摘要与风险提示" },
-              { title: "AI 个股诊断", desc: "LLM 生成结构化分析与评分" },
+              { title: "AI 个股数据解读", desc: "LLM 生成结构化分析与评分" },
               { title: "AI 批量评分", desc: "涨停跌停板一键 AI 评分，快速筛选" },
               { title: "智能盯盘", desc: "自然语言创建盯盘任务，页面轮询、浏览器通知与可选短信" },
-              { title: "个股详情", desc: "报价、资金流向、信号面板、AI 诊断" },
+              { title: "个股详情", desc: "报价、资金流向、信号面板、AI 数据解读" },
               { title: "市场总览", desc: "板块行情、强势行业排名" },
               { title: "市场资讯", desc: "实时市场新闻与财务数据" },
             ].map((f) => (
@@ -112,7 +112,7 @@ export default function AboutPage() {
           <h2 className="mb-3 text-sm font-semibold text-neo-mid">常见问题</h2>
           <div className="neo-card divide-y divide-[var(--neo-edge)]">
             {[
-              { q: "爱看盘是什么？", a: "爱看盘是一款开源行情数据与研究辅助工具，覆盖 A 股、港股与美股，提供实时行情、AI 复盘、个股诊断、智能盯盘和研究台。" },
+              { q: "爱看盘是什么？", a: "爱看盘是一款开源行情数据与研究辅助工具，覆盖 A 股、港股与美股，提供实时行情、AI 复盘、个股数据解读、智能盯盘和研究台。" },
               { q: "爱看盘的数据来源是什么？", a: "行情与资讯来自东方财富、新浪财经、Finnhub、EODHD 等公开数据接口，美股官方披露来自 SEC EDGAR，AI 内容由大语言模型生成。" },
               { q: "爱看盘是否收费？", a: "基础功能可免费使用；AI 高频功能可升级 Pro 时长卡，支付宝付款后自动开通：30 天 ¥19.9、季卡 ¥49/90 天；48 小时内购满 3 笔季卡（实付 ¥147）自动升级 365 天年卡，均不自动续费。购买无需提前绑定；绑定后权益可跨设备同步，未绑定的请保存付款成功页的恢复码。" },
               { q: "美股支持哪些功能？", a: "美股支持真实行情、K 线、新闻、AI 解读、自选、持仓、交易流水、盯盘提醒、财报盈利数据与研究台。" },
@@ -199,7 +199,7 @@ export default function AboutPage() {
             "@context": "https://schema.org",
             "@type": "FAQPage",
             mainEntity: [
-              { "@type": "Question", name: "爱看盘是什么？", acceptedAnswer: { "@type": "Answer", text: "爱看盘是一款开源行情数据与研究辅助工具，覆盖 A 股、港股与美股，提供实时行情、AI 复盘、个股诊断、智能盯盘和研究台。" } },
+              { "@type": "Question", name: "爱看盘是什么？", acceptedAnswer: { "@type": "Answer", text: "爱看盘是一款开源行情数据与研究辅助工具，覆盖 A 股、港股与美股，提供实时行情、AI 复盘、个股数据解读、智能盯盘和研究台。" } },
               { "@type": "Question", name: "爱看盘的数据来源是什么？", acceptedAnswer: { "@type": "Answer", text: "行情与资讯来自东方财富、新浪财经、Finnhub、EODHD 等公开数据接口，美股官方披露来自 SEC EDGAR，AI 内容由大语言模型生成。" } },
               { "@type": "Question", name: "爱看盘是否收费？", acceptedAnswer: { "@type": "Answer", text: "基础功能可免费使用；AI 高频功能可升级 Pro 时长卡，支付宝付款后自动开通：30 天 ¥19.9、季卡 ¥49/90 天；48 小时内购满 3 笔季卡（实付 ¥147）自动升级 365 天年卡，均不自动续费。购买无需提前绑定；绑定后权益可跨设备同步，未绑定的请保存付款成功页的恢复码。" } },
               { "@type": "Question", name: "美股支持哪些功能？", acceptedAnswer: { "@type": "Answer", text: "美股支持真实行情、K 线、新闻、AI 解读、自选、持仓、交易流水、盯盘提醒、财报盈利数据与研究台。" } },

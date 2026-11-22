@@ -79,7 +79,7 @@ export function AiQuotaBar({
   if (stage === "idle") {
     return (
       <span
-        title={`免费版每天 ${limit} 次 AI 诊断与复盘；Pro 每天 500 次`}
+        title={`免费版每天 ${limit} 次 AI 数据解读与复盘；Pro 每天 500 次`}
         className={`inline-flex min-h-6 shrink-0 items-center gap-1 rounded-full border border-white/[0.08] bg-[var(--neo-surface-inset)] px-2 py-0.5 text-[11px] font-medium tabular-nums text-neo-mid ${className}`}
       >
         <Sparkles size={11} className="shrink-0 text-neo-primary/70" />

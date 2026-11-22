@@ -9,6 +9,7 @@ import {
   getRecentReviewDates,
   isReviewDate,
   shiftReviewDate,
+  weekdayAnchorDate,
 } from "@/lib/review-seo";
 import { buildOpenGraph } from "@/lib/open-graph";
 import type { Metadata } from "next";
@@ -53,10 +54,16 @@ export async function generateMetadata({ params }: { params: Promise<{ date: str
   const up = review.dashboard.limit_up_count;
   const down = review.dashboard.limit_down_count;
   const description = `${formatChineseDate(date)} A股复盘：涨停 ${up} 只、跌停 ${down} 只，包含主要指数、强势行业、涨停板和跌停板数据。`;
+  const canonicalDate = await resolveCanonicalReviewDate(date);
+  // 被 canonical 归并到别的日期的页（周末为主），正文与锚点页逐字节相同。
+  // canonical 只是「建议」，noindex 更硬：即使别处有链接指过来，也不会被收成重复页。
+  // follow: true 必须保留 —— 让权重继续沿站内链接传导，只是本页不进索引。
+  const mergedIntoAnchor = canonicalDate !== date;
   return {
     title: `${date} A股复盘`,
     description,
-    alternates: { canonical: `/review/${await resolveCanonicalReviewDate(date)}/` },
+    alternates: { canonical: `/review/${canonicalDate}/` },
+    ...(mergedIntoAnchor ? { robots: { index: false, follow: true } } : {}),
     // og:url 用本页自身 URL（含具体日期），与 canonical 解耦：
     // 周末页 canonical 归并到周五，但它自己的 URL 仍是这个周末页。
     openGraph: buildOpenGraph({
@@ -82,24 +89,6 @@ async function hasDailyReviewSnapshot(date: string): Promise<boolean> {
   } catch {
     return false;
   }
-}
-
-/**
- * 该日期所属「同一周最后一个工作日」的日期。
- *
- * 周起始约定：**周一为一周的第一天**（ISO-8601），所以周日（getDay() === 0）归入
- * 「上一周」那一组，它的锚点是周日往前数 2 天的周五；周六往前数 1 天。
- * 周一至周五一律返回自身（工作日不做任何 canonical 归并）。
- *
- * 纯日期运算，无网络请求 —— 后端周末照写快照（2026-10-23/24/25 三份 JSON 的
- * index.last、change_pct、limit_up 完全相同），所以周末页是周五的复制品，
- * canonical 要指回周五，让搜索引擎只收一份。
- */
-function weekdayAnchorDate(date: string): string {
-  const day = new Date(`${date}T12:00:00`).getDay(); // 0=周日, 6=周六
-  if (day === 6) return shiftReviewDate(date, -1);
-  if (day === 0) return shiftReviewDate(date, -2);
-  return date;
 }
 
 /**

@@ -63,7 +63,7 @@ export function MembershipStatus() {
             <p className="mt-1 text-xs text-neutral-400">
               {isPro && membership?.expires_at
                 ? `会员有效期至：${membership.expires_at.replace("T", " ").slice(0, 16)} · 每日可反复使用 AI 分析（上限 500 次）`
-                : "每日 3 次 AI 分析，可用于复盘、个股诊断与批量评分"}
+                : "每日 3 次 AI 分析，可用于复盘、个股数据解读与批量评分"}
             </p>
           </div>
         </div>

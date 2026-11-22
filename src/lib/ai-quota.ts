@@ -92,7 +92,7 @@ export function quotaLabel(
   limit: number,
   proLimit: number = AI_PRO_DAILY_LIMIT
 ): string {
-  if (stage === "idle") return `AI 诊断 · 每天 ${limit} 次免费`;
+  if (stage === "idle") return `AI 数据解读 · 每天 ${limit} 次免费`;
   if (stage === "out") return `开通 Pro · 每天 ${proLimit} 次`;
   return `AI 剩余 ${remaining}/${limit}`;
 }

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { formatPct, formatPrice } from "@/lib/format";
+import { stockHref } from "@/lib/stock-seo";
 import { MarketPageHeader, MarketPageSection } from "@/components/market/market-page-shell";
 import { SortableSectorTable, type MarketSectorRow } from "@/components/market/sortable-sector-table";
 
@@ -67,8 +68,12 @@ export function MarketOverviewTemplate({
           {indices.map((index) => {
             const color = trendClass(index.change_pct);
             const bg = trendBgClass(index.change_pct);
-            return (
-              <a key={index.code} href={`/stock/${index.code}/`} className="neo-card-sm p-3 transition-all hover:-translate-y-0.5">
+            // 指数不是个股：stockHref 只对白名单个股返回路径，指数（sh.000001 等）返回 null。
+            // null 时渲染纯文本卡，不再产出 308 → noindex 的脏链接。
+            const href = stockHref(index.code);
+            const cardClass = "neo-card-sm p-3 transition-all hover:-translate-y-0.5";
+            const cardBody = (
+              <>
                 <div className="flex items-center justify-between">
                   <div className="flex items-baseline gap-1.5">
                     <span className="text-[13px] font-medium text-neo-ink">{index.name ?? index.code}</span>
@@ -100,7 +105,16 @@ export function MarketOverviewTemplate({
                     {[index.date, index.source].filter(Boolean).join(" · ")}
                   </div>
                 )}
+              </>
+            );
+            return href ? (
+              <a key={index.code} href={href} className={cardClass}>
+                {cardBody}
               </a>
+            ) : (
+              <div key={index.code} className={cardClass}>
+                {cardBody}
+              </div>
             );
           })}
         </div>

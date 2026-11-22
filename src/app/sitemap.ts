@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { getExistingReviewDates } from "@/lib/review-dates";
+import { weekdayAnchorDate } from "@/lib/review-seo";
 import { INDEXABLE_STOCK_CODES } from "@/lib/stock-seo";
 
 /**
@@ -33,6 +34,24 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   // 日报页的「哪些天真的有快照」由 src/lib/review-dates.ts 统一探（/review/ hub 用同一份）。
   const reviewDates = await getExistingReviewDates();
+
+  // 2026-11-22：剔除被 canonical 归并到别的日期的复盘页（周末为主）。
+  //
+  // 背景：95 个复盘页里只有 67 个唯一内容指纹，28 页与相邻周五逐字节相同；
+  // 它们此前全部以 priority 0.7~0.8 挂在 sitemap 里 —— 等于自己向搜索引擎提交重复内容。
+  //
+  // 判据：只有 canonical 指向自身的日期才进 sitemap（纯 weekday 判定，不查窗口内集合）。
+  //
+  // 为什么不用「锚点是否在集合里」：sitemap 的窗口是 100 天，而后端全量快照是 95 天，
+  // 两者边界不一致 —— 2026-08-15/08-16 的锚点 08-14 落在窗口外，查表查不到，会被误判成
+  // 「唯一内容」而保留，结果就是 sitemap 里出现 noindex URL。
+  // 提交 noindex URL 是主动降分信号，宁可少提交一页。
+  //
+  // 假设：周末页存在 ⇒ 其锚点工作日大概率也有快照。反常数据（周五无快照但周末有）下
+  // 本判据会少提交一个本可收录的页，但不至于提交 noindex URL —— 两害相权取轻。
+  const canonicalReviewDates = reviewDates.filter((date) => {
+    return weekdayAnchorDate(date) === date;
+  });
 
   const staticPages: MetadataRoute.Sitemap = [
     {
@@ -75,12 +94,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "daily",
       priority: 0.9,
     },
-    {
-      url: SITE_URL + "/research/",
-      lastModified: dataUpdated,
-      changeFrequency: "daily",
-      priority: 0.9,
-    },
+    // 2026-11-22：/research/ 已移出 sitemap。
+    // 它是个纯客户端「研究台」工具（数据存 localStorage），线上 HTML 去标签后正文只有
+    // 「研究 · 爱看盘 跳到主内容 会员 登录 / 注册 研究 A股 自选股、盘前计划、公司档案与投资论点」
+    // 约 50 个字符。空壳页以 priority 0.9 + daily 挂在 sitemap 里，是全站最像 doorway page 的一条。
+    // 页面本身保持 200、用户照常能用，只是不再向搜索引擎提交。
     {
       url: SITE_URL + "/alerts/",
       lastModified: dataUpdated,
@@ -128,12 +146,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.7,
   }));
 
-  const reviewPages: MetadataRoute.Sitemap = reviewDates.map((date) => ({
+  const reviewPages: MetadataRoute.Sitemap = canonicalReviewDates.map((date) => ({
     url: `${SITE_URL}/review/${date}/`,
     // 日报在每日 15:30（收盘后）生成，用这个时间点做 lastmod 比用 now 准确。
     lastModified: new Date(`${date}T15:30:00+08:00`),
     changeFrequency: "weekly",
-    priority: date === reviewDates[0] ? 0.8 : 0.7,
+    priority: date === canonicalReviewDates[0] ? 0.8 : 0.7,
   }));
 
   return [...staticPages, ...reviewPages, ...stockPages];

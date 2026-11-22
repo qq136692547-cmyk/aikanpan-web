@@ -81,7 +81,7 @@ export default async function UpgradePage({
             升级爱看盘 Pro 会员
           </h1>
           <p className="mx-auto mt-2 max-w-xl text-xs text-neutral-400 sm:text-sm">
-            连续使用三地市场 AI 复盘、个股诊断、批量评分与持仓研究
+            连续使用三地市场 AI 复盘、个股数据解读、批量评分与持仓研究
           </p>
 
           {/* 站点可信信息：决策当场可见（备案可核验 / 资质边界 / 真人客服） */}
@@ -161,7 +161,7 @@ export default async function UpgradePage({
               <ul className="mt-4 space-y-2 text-xs font-medium text-neutral-200">
                 <li className="flex items-center gap-2">
                   <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-amber-400" />
-                  <span>AI 复盘、个股诊断与批量评分</span>
+                  <span>AI 复盘、个股数据解读与批量评分</span>
                 </li>
                 <li className="flex items-center gap-2">
                   <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-amber-400" />
@@ -196,7 +196,7 @@ export default async function UpgradePage({
                     <PlanPrice plan="monthly" />
                   </div>
                   <p className="mt-2 text-xs leading-relaxed text-neutral-400">
-                    适合按月使用 AI 复盘、个股诊断与盯盘提醒。
+                    适合按月使用 AI 复盘、个股数据解读与盯盘提醒。
                   </p>
                   <ul className="mt-4 space-y-2 text-xs text-neutral-300">
                     <li className="flex items-center gap-2">

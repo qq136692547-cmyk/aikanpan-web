@@ -41,7 +41,7 @@ export function AIQuickDiagnosis() {
     <div className="neo-card-sm h-full p-5 flex flex-col">
       <div className="flex items-center gap-2">
         <span className="rounded-md bg-neo-primary-soft px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-neo-primary">
-          AI 诊断
+          AI 数据解读
         </span>
         <span className="text-[11px] text-neo-dim">输入代码秒出报告</span>
       </div>

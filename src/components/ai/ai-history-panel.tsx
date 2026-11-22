@@ -9,14 +9,14 @@ import remarkGfm from "remark-gfm";
 import { AIEvidencePanel } from "./ai-evidence-panel";
 
 const KIND_LABELS: Record<AITaskKind, string> = {
-  stock_comment: "A股个股诊断",
-  us_stock_ai: "美股个股诊断",
-  hk_stock_ai: "港股个股诊断",
+  stock_comment: "A股个股数据解读",
+  us_stock_ai: "美股个股数据解读",
+  hk_stock_ai: "港股个股数据解读",
   daily_review: "A股每日复盘",
   us_daily_review: "美股每日复盘",
   hk_daily_review: "港股每日复盘",
   score_batch: "批量评分",
-  portfolio_review: "组合诊断",
+  portfolio_review: "组合数据解读",
   plan_focus: "计划关注要点",
   news_radar: "舆情雷达",
 };
@@ -172,7 +172,7 @@ export function AIHistoryPanel({
           <div className="neo-skeleton h-10 w-4/5 rounded" />
         </div>
       ) : history.length === 0 ? (
-        <p className="mt-3 text-[12px] text-neo-dim">暂无历史记录，生成 AI 诊断后自动保存</p>
+        <p className="mt-3 text-[12px] text-neo-dim">暂无历史记录，生成 AI 数据解读后自动保存</p>
       ) : (
         <div className="mt-3 divide-y divide-[var(--neo-edge)]">
           {history.map((h) => {
