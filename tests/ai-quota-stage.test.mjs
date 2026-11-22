@@ -55,7 +55,8 @@ test("Pro 用户用满 500 次也是 idle，不是 low/out", () => {
 });
 
 test("文案分工：idle 讲价值、mid/low 报余量、out 讲价格", () => {
-  assert.equal(quotaLabel("idle", 3, 3), "AI 诊断 · 每天 3 次免费");
+  // 2026-11-22 合规词：全站「AI 诊断」统一为「AI 数据解读」。
+  assert.equal(quotaLabel("idle", 3, 3), "AI 数据解读 · 每天 3 次免费");
   assert.equal(quotaLabel("mid", 2, 3), "AI 剩余 2/3");
   assert.equal(quotaLabel("low", 1, 3), "AI 剩余 1/3");
   assert.equal(quotaLabel("out", 0, 3), `开通 Pro · 每天 ${AI_PRO_DAILY_LIMIT} 次`);

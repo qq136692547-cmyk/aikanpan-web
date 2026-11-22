@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { getExistingReviewDates } from "@/lib/review-dates";
 import { weekdayAnchorDate } from "@/lib/review-seo";
+import { INSIGHTS } from "@/lib/insights-data";
 import { INDEXABLE_STOCK_CODES } from "@/lib/stock-seo";
 
 /**
@@ -94,6 +95,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "daily",
       priority: 0.9,
     },
+    {
+      // 原创数据解读列表页。内容型入口：用固定日期，不用 now。
+      url: SITE_URL + "/insights/",
+      lastModified: new Date("2026-11-22T09:00:00+08:00"),
+      changeFrequency: "monthly",
+      priority: 0.8,
+    },
     // 2026-11-22：/research/ 已移出 sitemap。
     // 它是个纯客户端「研究台」工具（数据存 localStorage），线上 HTML 去标签后正文只有
     // 「研究 · 爱看盘 跳到主内容 会员 登录 / 注册 研究 A股 自选股、盘前计划、公司档案与投资论点」
@@ -146,6 +154,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.7,
   }));
 
+  // 原创数据解读文章：一篇一条，与 INSIGHTS 一一对应。
+  // lastModified 用文章自己的 datePublished，不用 now —— 时间戳每次渲染都变会让
+  // 搜索引擎学几次之后整体忽略 lastmod。
+  const insightsPages: MetadataRoute.Sitemap = INSIGHTS.map((insight) => ({
+    url: `${SITE_URL}/insights/${insight.slug}/`,
+    lastModified: new Date(insight.datePublished),
+    changeFrequency: "monthly",
+    priority: 0.6,
+  }));
+
   const reviewPages: MetadataRoute.Sitemap = canonicalReviewDates.map((date) => ({
     url: `${SITE_URL}/review/${date}/`,
     // 日报在每日 15:30（收盘后）生成，用这个时间点做 lastmod 比用 now 准确。
@@ -154,5 +172,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: date === canonicalReviewDates[0] ? 0.8 : 0.7,
   }));
 
-  return [...staticPages, ...reviewPages, ...stockPages];
+  return [...staticPages, ...reviewPages, ...stockPages, ...insightsPages];
 }

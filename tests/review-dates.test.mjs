@@ -29,7 +29,9 @@ import { filterDatesInWindow } from "../src/lib/review-window.ts";
 const SRC_ROOT = fileURLToPath(new URL("../src/", import.meta.url));
 const read = (rel) => readFileSync(join(SRC_ROOT, rel), "utf8");
 
-const DATES = read("lib/review-dates.ts");
+// Windows 签出时 core.autocrlf 会把工作区文件变成 CRLF，测试里的字符串边界用了 LF。
+// 这里统一归一化，避免与代码逻辑无关的换行符差异导致误报（2026-11-22）。
+const DATES = read("lib/review-dates.ts").replace(/\r\n/g, "\n");
 const REVIEW_PAGE = read("app/review/page.tsx");
 const SITEMAP = read("app/sitemap.ts");
 

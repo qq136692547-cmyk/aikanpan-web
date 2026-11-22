@@ -114,7 +114,10 @@ test("dated review pages have canonical metadata and sitemap coverage", () => {
   // 2026-10-26 变更（D2/D12/周末 canonical）：
   // canonical 不再写死当日，而是经 resolveCanonicalReviewDate 解析 ——
   // 工作日指向自身，周六/周日指向同周周五（后端周末快照与周五完全相同，属重复内容）。
-  assert.ok(page.includes("canonical: `/review/${await resolveCanonicalReviewDate(date)}/`"));
+  // 2026-11-22：canonical 结果被提到变量里，好让 generateMetadata 同时给被归并页
+  // 追加 robots noindex。取值仍来自 resolveCanonicalReviewDate，逻辑未变。
+  assert.ok(page.includes("const canonicalDate = await resolveCanonicalReviewDate(date)"));
+  assert.ok(page.includes("canonical: `/review/${canonicalDate}/`"));
   assert.ok(page.includes("getRecentReviewDates"));
   // 断档日改为 200 说明页 + noindex（站主决定），故此处必须保留 notFound 用于非法日期格式。
   assert.ok(page.includes("notFound"));
