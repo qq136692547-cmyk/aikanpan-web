@@ -16,6 +16,7 @@ import { INSIGHTS } from "../src/lib/insights-data.ts";
 const read = (p) => readFileSync(fileURLToPath(new URL(`../${p}`, import.meta.url)), "utf8");
 const SITEMAP = read("src/app/sitemap.ts");
 const DETAIL_PAGE = read("src/app/insights/[slug]/page.tsx");
+const SEO_STATUS = read("ops/seo_status.py");
 
 // ---------- (a) 数据层 ----------
 
@@ -120,4 +121,25 @@ test("详情页：dateModified 写死为 datePublished，禁止 new Date()", () 
 test("详情页：动态参数关闭且同步预生成 slug", () => {
   assert.match(DETAIL_PAGE, /export const dynamicParams = false/);
   assert.match(DETAIL_PAGE, /export function generateStaticParams\(\)/);
+});
+
+// ---------- SEO 抓取监控（P0）----------
+
+test("SEO 监控：classify_uri 必须把 /insights 归为 content", () => {
+  // 漏掉这条，抓取统计会把文章页算进 other，L1 监控全盲：
+  // 蜘蛛抓了也统计不到，很容易把「测不出来」误读成「没抓」。
+  const fn = SEO_STATUS.match(/def classify_uri[\s\S]*?def caddy_log_files/);
+  assert.ok(fn, "找不到 classify_uri 函数体");
+  assert.ok(
+    fn[0].includes('"/stock", "/review", "/market", "/insights"'),
+    "classify_uri 的 startswith 元组缺 /insights",
+  );
+});
+
+test("SEO 监控：HUB_PATHS 必须含 /insights/（D3/D7 看第一跳）", () => {
+  // /insights/ 列表页是文章系统的枢纽。不进 hubs 就看不到蜘蛛有没有摸到入口，
+  // 只看 slug 命中会漏判「越过第一跳」。
+  const match = SEO_STATUS.match(/HUB_PATHS\s*=\s*\(([^)]*)\)/);
+  assert.ok(match, "找不到 HUB_PATHS 定义");
+  assert.ok(match[1].includes('"/insights/"'), "HUB_PATHS 缺 /insights/");
 });

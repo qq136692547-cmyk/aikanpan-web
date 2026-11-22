@@ -74,7 +74,7 @@ _RDNS_CACHE = {}
 BAIDU_DAILY_BACKFILL_DAYS = int(os.getenv("BAIDU_DAILY_BACKFILL_DAYS", "1"))
 
 # hub 页：判断「是否越过第一跳」的直接证据，单独计数。
-HUB_PATHS = ("/stocks/", "/review/", "/market/", "/sitemap.xml", "/robots.txt")
+HUB_PATHS = ("/stocks/", "/review/", "/market/", "/insights/", "/sitemap.xml", "/robots.txt")
 
 
 
@@ -162,7 +162,9 @@ def classify_uri(uri):
         return "home"
     if uri.startswith("/_next/static/"):
         return "static"
-    if uri.startswith(("/stock", "/review", "/market")):
+    # 2026-11-22：/insights 归入 content。文章详情与列表页都是可收录内容，
+    # 不归类会让抓取监控把它们算进 other，D3/D7 看到「零抓取」的假象。
+    if uri.startswith(("/stock", "/review", "/market", "/insights")):
         return "content"
     return "other"
 
