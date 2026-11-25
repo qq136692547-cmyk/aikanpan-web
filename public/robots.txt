@@ -11,14 +11,21 @@ User-agent: *
 Allow: /
 Disallow: /api/
 Disallow: /admin/
-# 2026-11-12（P0）：挡 JS 分包，只放行 CSS。
-# 依据：10-31~11-12 实测真实 Baiduspider 49 次请求中 29 次（59%）打在 /_next/static/，
-#   内容页 0 次。页面正文 100% 在 SSR HTML 里（个股页可见文本 517 字，已实测），
-#   爬虫拿不到 JS 不影响收录。
-# 全站唯一 CSS 是 /_next/static/chunks/<hash>.css，hash 每次构建都变，
-#   所以必须按 *.css 通配放行，不能写死文件名。全挡会让爬虫拿到无样式页。
-Disallow: /_next/static/
-Allow: /_next/static/chunks/*.css
+# 2026-11-25（实验 E1）：**临时放开 /_next/static/**，观察百度抓取量是否回升。
+#
+# 背景：站长平台 pressure/flowstat 后台数据显示，10-26~11-24 共 30 天里
+#   百度只抓了 2 次（11-05、11-11 各 1 次），11-12 之后 13 天全 0；
+#   同期抓取异常全部「暂无数据」、站点无惩罚、抓取诊断配额剩余 70/70。
+#   → 不是"抓了不收"，是"几乎不来抓"。
+#
+# 反证（必须记住）：11-12 加这条 Disallow 之前的 17 天里也只有 2 次，
+#   基线本来就接近 0，所以「robots 导致归零」是弱假设，不是定论。
+#
+# 实验设计：放开 3–5 天（11-25 起），看 flowstat 是否回升。
+#   回升 → robots 有影响；仍为 0 → robots 不是原因，转站级（新站观察期/信任度）诊断。
+# 原规则（2026-11-12）：Disallow: /_next/static/  ← 回滚时恢复这一行
+# 放开的代价：爬虫可能来抓 JS 消耗配额，但当前配额本就是 0，无损失。
+Allow: /_next/static/
 
 # AI crawlers —— 同一组规则。
 # robots.txt 规范里，连续多个 User-agent 行属于同一组，与逐个分组写法语义完全相同，
@@ -46,13 +53,8 @@ User-agent: PetalBot
 Allow: /
 Disallow: /api/
 Disallow: /admin/
-# 2026-11-12（P0）：挡 JS 分包，只放行 CSS。
-# 依据：10-31~11-12 实测真实 Baiduspider 49 次请求中 29 次（59%）打在 /_next/static/，
-#   内容页 0 次。页面正文 100% 在 SSR HTML 里（个股页可见文本 517 字，已实测），
-#   爬虫拿不到 JS 不影响收录。
-# 全站唯一 CSS 是 /_next/static/chunks/<hash>.css，hash 每次构建都变，
-#   所以必须按 *.css 通配放行，不能写死文件名。全挡会让爬虫拿到无样式页。
-Disallow: /_next/static/
-Allow: /_next/static/chunks/*.css
+# 2026-11-25（实验 E1）：AI 爬虫组同步放开 /_next/static/，与上方 * 组保持一致。
+# 原规则：Disallow: /_next/static/  ← 回滚时恢复
+Allow: /_next/static/
 
 Sitemap: https://aikanpan.top/sitemap.xml

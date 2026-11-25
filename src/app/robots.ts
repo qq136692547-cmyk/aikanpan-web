@@ -8,16 +8,17 @@ import type { MetadataRoute } from "next";
  * 2026-10-29（P0）：新增 Disallow `/api/` 与 `/admin/`。
  * 理由见 `public/robots.txt` 顶部注释（实测爬虫 48.7% 的请求浪费在接口上）。
  */
-const DISALLOW = ["/api/", "/admin/", "/_next/static/"];
+const DISALLOW = ["/api/", "/admin/"];
 
 /**
- * 2026-11-12（P0）：放行 CSS，其余 `/_next/static/` 全挡。
+ * 2026-11-25（实验 E1）：**临时放开 `/_next/static/`**，与 `public/robots.txt` 同步。
  *
- * 全站唯一 CSS 是 `/_next/static/chunks/<hash>.css`，hash 每次构建都变，
- * 所以只能按 `*.css` 通配放行 —— 写死文件名下次构建就失效。
- * 挡 JS 不损失收录：页面正文 100% 在 SSR HTML 里（个股页可见文本 517 字，实测）。
+ * 背景：站长平台后台上游数据显示 10-26~11-24 共 30 天里百度只抓 2 次，
+ * 11-12 之后 13 天全 0；抓取异常全空、站点无惩罚。判断为"几乎不来抓"。
+ * 反证：加 Disallow 之前的 17 天里也只有 2 次，基线本就接近 0，此为弱假设。
+ * 实验：放开 3–5 天看 flowstat 是否回升。回滚时恢复 `Disallow: /_next/static/`。
  */
-const ALLOW = ["/", "/_next/static/chunks/*.css"];
+const ALLOW = ["/", "/_next/static/"];
 
 /** 明确欢迎的 AI 爬虫 —— 与 public/robots.txt 保持同一份清单（20 个）。 */
 const AI_CRAWLERS = [
