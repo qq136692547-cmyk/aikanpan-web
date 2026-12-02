@@ -25,6 +25,7 @@ import {
   isUsStockCode,
   stockApiCode,
   stockDisplayCode,
+  stockHref,
 } from "@/lib/stock-seo";
 import { usNameZh } from "@/lib/us-stock-names";
 import type { Metadata } from "next";
@@ -36,6 +37,60 @@ export const revalidate = 30;
 const STOCK_NAME_BY_CODE = new Map<string, string>(
   INDEXABLE_STOCKS.map((stock) => [stock.code, stock.name] as [string, string]),
 );
+
+/**
+ * 「更多个股」互链：同市场环形取前后各 2 个（共 4 个，排除自己）。
+ *
+ * 为什么不按行业：个股页没有行业字段，行业匹配要额外接口，工作量和风险都大。
+ * 环形取法让白名单内页面形成网状，任意页面 2-3 跳可达其他个股，足够形成抓取路径。
+ * 为什么严格分市场：美股页混入 A 股/港股链接会误导用户、跨市场相关性也弱。
+ */
+function MoreStocks({ currentCode }: { currentCode: string }) {
+  const isCn = /^(sh|sz|bj)\d{6}$/i.test(currentCode);
+  const isHk = isHkStockCode(currentCode);
+  const isUs = isUsStockCode(currentCode);
+  const pool = INDEXABLE_STOCKS.filter((s) => {
+    if (isCn) return /^(sh|sz|bj)\d{6}$/i.test(s.code);
+    if (isHk) return isHkStockCode(s.code);
+    if (isUs) return isUsStockCode(s.code);
+    return false;
+  });
+  const idx = pool.findIndex((s) => s.code === currentCode);
+  if (idx < 0 || pool.length <= 1) return null;
+  const n = pool.length;
+  const picks: Array<{ code: string; name: string }> = [];
+  const seen = new Set<string>([currentCode]);
+  for (const off of [-2, -1, 1, 2]) {
+    const j = ((idx + off) % n + n) % n;
+    const it = pool[j];
+    if (!seen.has(it.code)) {
+      seen.add(it.code);
+      picks.push({ code: it.code, name: it.name });
+    }
+  }
+  if (picks.length === 0) return null;
+  return (
+    <section className="mt-4">
+      <h2 className="mb-2 text-[13px] font-semibold text-neo-ink">更多个股</h2>
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        {picks.map((item) => {
+          const href = stockHref(item.code);
+          if (!href) return null;
+          return (
+            <a
+              key={item.code}
+              href={href}
+              className="neo-card-sm flex items-center justify-between gap-2 px-3 py-2 text-[12px] transition-opacity hover:opacity-80"
+            >
+              <span className="truncate text-neo-ink">{item.name}</span>
+              <span className="shrink-0 text-neo-dim">{stockDisplayCode(item.code)}</span>
+            </a>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
 
 export async function generateMetadata({ params }: { params: Promise<{ code: string }> }): Promise<Metadata> {
   const { code: rawCode } = await params;
@@ -173,6 +228,7 @@ export default async function StockPage({ params }: { params: Promise<{ code: st
         <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-4 sm:px-6 sm:py-5">
           <MarketDisclaimer />
           <HkStockDetail symbol={routeCode} initialData={initialData} />
+          <MoreStocks currentCode={routeCode} />
         </main>
         <Footer dataSource="第三方港股行情源" />
       </div>
@@ -221,6 +277,7 @@ export default async function StockPage({ params }: { params: Promise<{ code: st
         <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-4 sm:px-6 sm:py-5">
           <MarketDisclaimer />
           <UsStockDetail symbol={routeCode} initialData={initialData} />
+          <MoreStocks currentCode={routeCode} />
         </main>
         <Footer dataSource="第三方美股行情源 / 公开披露数据" />
       </div>
@@ -422,6 +479,7 @@ export default async function StockPage({ params }: { params: Promise<{ code: st
         </div>
 
         <StockThesisPanel code={code} />
+        <MoreStocks currentCode={routeCode} />
       </main>
       <Footer />
     </div>

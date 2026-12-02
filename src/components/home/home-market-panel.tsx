@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { Activity, ShieldAlert, Sparkles, TrendingUp } from "lucide-react";
 import { formatPct, formatPrice } from "@/lib/format";
-import { stockHref } from "@/lib/stock-seo";
+import { INDEXABLE_STOCKS, stockHref } from "@/lib/stock-seo";
 import Link from "next/link";
 import { api, type AIReview, type Dashboard, type HkDashboard, type Insights, type UsDashboard, type UsEarningsCalendarItem } from "@/lib/api";
 import { MarketTemperaturePanel } from "@/components/ai/market-temperature-panel";
@@ -15,6 +15,11 @@ type MarketScope = "all" | "cn" | "hk" | "us";
 type EarningsCalendarItem = UsEarningsCalendarItem;
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE || "https://aikanpan.top/api/v1";
+
+// 首页「核心 A 股」入口：用静态白名单而非 dashboard.hot_stocks —— 后者每日漂移，
+// 且 2026-12-01 实测前 5 全是港股，导致首页没有任何 A 股出链（百度只抓了港股）。
+// 静态常量保证首页永远有稳定数量的 A 股入口，后端行情挂了也在。
+const CORE_CN_STOCKS = INDEXABLE_STOCKS.filter((s) => /^(sh|sz|bj)/.test(s.code)).slice(0, 8);
 
 function trendClass(pct?: number) {
   if (!pct) return "text-neo-mid";
@@ -463,6 +468,25 @@ export function HkMarketPanel({ dashboard, initialReview }: { dashboard: HkDashb
             </div>
           </a>
         </section>
+
+        <SectionShell title="核心 A 股">
+          <div className="space-y-1">
+            {CORE_CN_STOCKS.map((item) => {
+              const href = stockHref(item.code);
+              const rowClass = "flex min-h-11 items-center justify-between rounded-md px-1 py-1.5 text-[12px] hover-neo-inset";
+              return href ? (
+                <a key={item.code} href={href} className={rowClass}>
+                  <span className="truncate text-neo-ink">{item.name}</span>
+                  <span className="text-neo-dim">→</span>
+                </a>
+              ) : (
+                <div key={item.code} className={rowClass}>
+                  <span className="truncate text-neo-ink">{item.name}</span>
+                </div>
+              );
+            })}
+          </div>
+        </SectionShell>
 
         <SectionShell title="热门港股">
           <div className="space-y-1">
