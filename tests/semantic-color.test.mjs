@@ -198,11 +198,21 @@ test("全库扫描：评级分支不得映射到涨跌色", () => {
   assert.deepEqual(hits, [], `以下位置把「评级」映射到了涨跌色，好坏方向会读反：\n${hits.join("\n")}`);
 });
 
-test("券商评级仍是涨跌色（表达看多/看空，防矫枉过正）", () => {
-  const src = read("src/components/stock/stock-tabs.tsx");
-  const m = src.match(/\{r\.rating_name && <span className="([^"]+)"/);
-  assert.ok(m, "stock-tabs 里找不到 rating_name 徽章（结构变了？）");
-  assert.ok(/neo-up/.test(m[1]), `券商评级表达「看多」方向，应保持涨跌色，当前却是 ${m[1]}`);
+// 2026-12-07 变更：原用例断言「券商评级徽章必须存在且用涨跌色」。
+// 该徽章已按合规要求移除——券商评级是「看多/看空」方向性表述，个股页不得替券商发声。
+// 徽章不存在了，「徽章该用什么颜色」这个问题随之消失，所以这里改成守新的不变量：
+// 评级字段不得在任何个股页组件里出现。颜色语义的其他守卫不受影响（见上方用例）。
+test("个股页不得渲染券商评级（合规红线，防回归）", () => {
+  for (const rel of [
+    "src/components/stock/stock-tabs.tsx",
+    "src/components/stock/research-digest.tsx",
+  ]) {
+    const src = read(rel);
+    assert.ok(
+      !/rating_name/.test(src),
+      `${rel} 出现了 rating_name —— 券商评级属方向性表述，个股页不得渲染`,
+    );
+  }
 });
 
 // ── 6. 状态语义：既不是方向也不是结果，用主色 ───────────────────────────────

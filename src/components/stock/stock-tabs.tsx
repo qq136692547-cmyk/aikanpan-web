@@ -102,10 +102,8 @@ export function StockTabs({
                       <span className="font-medium text-neo-primary">{r.source || r.org_name}</span>
                       <span>·</span>
                       <span>{r.time || r.publish_at || ""}</span>
-                      {/* 券商评级（买入/增持/中性/减持/卖出）表达的是「看多/看空」方向，
-                          属数值方向语义，按 globals.css:546 的分工保留涨跌色。
-                          它与上面财务质量评级不是一回事，不要一起改成语义色。 */}
-                      {r.rating_name && <span className="neo-up-soft rounded px-1.5 py-0.5 text-neo-up">{r.rating_name}</span>}
+                      {/* 券商评级字段是「看多/看空」方向性表述，属合规红线，不渲染。
+                          研报的机构名与标题已由服务端 <ResearchDigest> 摘录展示。 */}
                     </div>
                   </div>
                 </a>

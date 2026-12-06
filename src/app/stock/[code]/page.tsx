@@ -8,6 +8,10 @@ import { AIHistoryPanel } from "@/components/ai/ai-history-panel";
 import { StockThesisPanel } from "@/components/research/stock-thesis-panel";
 import { StockTabs } from "@/components/stock/stock-tabs";
 import { StockTitleBar } from "@/components/stock/stock-title-bar";
+import { FundamentalsNarrative } from "@/components/stock/fundamentals-narrative";
+import { ResearchDigest } from "@/components/stock/research-digest";
+import { IndicatorNarrative } from "@/components/stock/indicator-narrative";
+import { QuoteNarrative } from "@/components/stock/quote-narrative";
 import { MarketDisclaimer } from "@/components/ui/market-disclaimer";
 import { UsStockDetail, type UsStockDetailInitialData } from "@/components/us/us-stock-detail";
 import { HkStockDetail, type HkStockDetailInitialData } from "@/components/hk/hk-stock-detail";
@@ -98,20 +102,72 @@ export async function generateMetadata({ params }: { params: Promise<{ code: str
   const indexable = isIndexableStockCode(routeCode);
   const isUs = isUsStockCode(routeCode);
   const isHk = isHkStockCode(routeCode);
+  const isCn = !isUs && !isHk && /^(sh|sz|bj)\d{6}$/i.test(routeCode);
   let displayName = isUs ? usNameZh(null, routeCode) : routeCode;
+  let metaQuote: { last?: number; change_pct?: number } | null = null;
   if (indexable && !isUs) {
     try {
       const quote = isHk ? await api.getHkQuote(routeCode) : await api.getStockQuote(stockApiCode(routeCode));
       displayName = quote.name || displayName;
+      metaQuote = quote;
     } catch {}
   }
   const displayCode = stockDisplayCode(routeCode);
-  const pageTitle = indexable
+  let pageTitle = indexable
     ? `${displayName}（${displayCode}）股票行情与关键数据`
     : `个股 ${routeCode}`;
-  const pageDescription = indexable
-    ? `${displayName}（${displayCode}）页面，汇总实时行情、关键指标、财报事件与相关新闻，数据来自公开行情接口。`
-    : `${routeCode} 个股行情页面，汇总公开行情接口的报价与关键数据。`;
+  let pageDescription = indexable
+    ? `${displayName}（${displayCode}）页面，汇总实时行情、关键指标与财报数据。`
+    : `${routeCode} 个股行情页面，汇总该代码的报价与关键数据。`;
+
+  // A 股：把该股特有数据写进 title / description。
+  // 原来 83 个页面共用同一套模板文案，而且主动声明数据来自第三方接口——等于告诉
+  // 搜索引擎这是聚合页。这里改成带真实数值，每页天然不同。字段缺失就逐项跳过，
+  // 全缺则退回上面那套中性文案（降级路径，不强凑）。
+  // 全程 try/catch：generateMetadata 抛错会让整页 500，代价远大于退回模板文案。
+  if (indexable && isCn) {
+    try {
+      const apiCode = stockApiCode(routeCode);
+      const [fin, ev] = await Promise.all([
+        api.getStockFinancials(apiCode).catch(() => null),
+        api.getStockEvents(apiCode).catch(() => null),
+      ]);
+      const metrics = fin && fin.available !== false ? fin.metrics : undefined;
+
+      const titleParts: string[] = [];
+      if (typeof metrics?.roe_pct === "number") titleParts.push(`ROE ${metrics.roe_pct.toFixed(2)}%`);
+      if (typeof metrics?.gross_margin_pct === "number") {
+        titleParts.push(`毛利率 ${metrics.gross_margin_pct.toFixed(2)}%`);
+      }
+      if (titleParts.length > 0) {
+        pageTitle = `${displayName}（${displayCode}）${titleParts.join("、")}`;
+      }
+
+      const descParts: string[] = [];
+      const last = Number(metaQuote?.last);
+      if (Number.isFinite(last) && last > 0) {
+        const chg = Number(metaQuote?.change_pct);
+        descParts.push(
+          `最新价 ${last.toFixed(2)} 元${Number.isFinite(chg) ? `、日内涨跌幅 ${chg.toFixed(2)}%` : ""}`,
+        );
+      }
+      const finParts: string[] = [];
+      if (typeof metrics?.roe_pct === "number") finParts.push(`ROE ${metrics.roe_pct.toFixed(2)}%`);
+      if (typeof metrics?.gross_margin_pct === "number") {
+        finParts.push(`毛利率 ${metrics.gross_margin_pct.toFixed(2)}%`);
+      }
+      if (typeof metrics?.revenue_yoy_pct === "number") {
+        finParts.push(`营收同比 ${metrics.revenue_yoy_pct.toFixed(2)}%`);
+      }
+      if (finParts.length > 0) descParts.push(finParts.join("，"));
+      // 这里只数条数，不写「近 30 天」之类的时间窗——后端没给发布时间窗，别编。
+      const reportCount = (ev?.reports ?? []).length;
+      if (reportCount > 0) descParts.push(`近期有 ${reportCount} 篇机构研报关注`);
+      if (descParts.length > 0) {
+        pageDescription = `${displayName}（${displayCode}）${descParts.join("。")}。`;
+      }
+    } catch {}
+  }
 
   return {
     title: pageTitle,
@@ -417,6 +473,13 @@ export default async function StockPage({ params }: { params: Promise<{ code: st
           </div>
         )}
 
+        {/* 服务端常驻段落：盘口 + 基本面 + 机构观点。
+            原来这些数据只存在于 StockTabs 的 tab 里，而 StockTabs 是 client 组件且按当前
+            tab 条件渲染，首屏 HTML 拿不到——爬虫看不到的内容等于不存在。 */}
+        <QuoteNarrative quote={quote} />
+        <FundamentalsNarrative financials={financials} stockName={quote.name || breadcrumbName} />
+        <ResearchDigest events={events} />
+
         <StockTabs events={events} financials={financials} />
 
         {/* 技术指标四联盒 (1:1 镜像 Figma Bento Grid) */}
@@ -463,6 +526,10 @@ export default async function StockPage({ params }: { params: Promise<{ code: st
             </BentoCard>
           </div>
         )}
+
+        {/* 技术指标区间解读（服务端常驻）：上面 BentoCard 是数字罗列，这里补一句位置描述。
+            不预测方向，只说明每个指标当前落在什么区间、彼此相对位置。 */}
+        <IndicatorNarrative indicators={indicators} price={Number(quote.last)} />
 
         {/* TradingView 图表 — 凹陷容器 */}
         <div className="mb-4 neo-fade-up" style={{ animationDelay: "60ms" }}>
