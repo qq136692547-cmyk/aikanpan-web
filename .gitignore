@@ -77,3 +77,6 @@ deploy_tmp/
 .ui-batch1*
 audit-ux*
 
+# WorkBuddy local state
+.workbuddy/
+
