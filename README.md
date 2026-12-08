@@ -1,8 +1,9 @@
 # 爱看盘 Web（aikanpan-web）
 
-爱看盘是一款面向 A 股投资者的 AI 复盘与决策辅助工具。Web 端提供实时行情、市场温度、涨停池、强势行业、AI 复盘、智能盯盘、个股诊断、持仓管理与研究台等能力。
+爱看盘是一款面向 A 股、港股与美股投资者的每日市场复盘与公开数据解读工具。Web 端提供实时行情、市场温度、涨停池、强势行业、每日复盘、智能盯盘、个股数据解读、原创统计解读、持仓记录与研究台等能力。
 
-线上地址：<https://aikanpan.top>
+- 线上首页：<https://aikanpan.top/>
+- 核心栏目：[核心个股数据解读](https://aikanpan.top/stocks/) · [每日市场复盘](https://aikanpan.top/review/) · [原创统计数据解读](https://aikanpan.top/insights/) · [市场温度与资金流](https://aikanpan.top/market/temperature/)
 
 ## 功能特性
 
@@ -11,7 +12,7 @@
 - AI 复盘：每日收盘后自动生成市场摘要、焦点、风险提示
 - AI 深度解读：点击“AI 深度解读”获取市场温度、短线倾向与风险提示
 - 智能盯盘：自然语言条件，支持价格、涨跌幅、成交量等多条件组合
-- 个股诊断：K 线、技术指标、资金流、财务数据、事件与 AI 摘要
+- 个股数据解读：K 线、技术指标区间、资金流、基本面财务数据、机构研报摘要与事件整理
 - 研究台：自选、盘前计划、公司档案、投资论点，数据云端同步
 - 账户系统：游客自动登录，手机号绑定后自选、持仓、计划跨设备同步
 ## 界面预览
@@ -99,7 +100,7 @@ src/
 
 ## 部署
 
-本项目使用 Next.js Standalone 输出。部署时除了 `.next/standalone`，必须同时带上 `.next/static` 与 `public`，否则线上 CSS 会 404、页面布局会失效：
+本项目使用 Next.js Standalone 输出。部署时除了 `.next/standalone`，必须同时带上 `.next/static` 与 `public`，否则线上 CSS 会 404、页面样式会失效：
 
 ```bash
 npm run build
