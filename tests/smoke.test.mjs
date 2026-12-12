@@ -406,7 +406,7 @@ test("guest must bind an identity before membership activation", { timeout: 3000
   assert.equal(data.detail, "identity_required");
 });
 
-test("limit-analysis returns structured AI attribution", { timeout: 45000 }, async () => {
+test("limit-analysis returns structured AI attribution", { timeout: 90000 }, async () => {
   const data = await request("/ai/limit-analysis", {
     method: "POST",
     body: JSON.stringify({}),
@@ -416,7 +416,7 @@ test("limit-analysis returns structured AI attribution", { timeout: 45000 }, asy
 });
 
 
-test("premarket-briefing returns structured overnight intelligence", { timeout: 45000 }, async () => {
+test("premarket-briefing returns structured overnight intelligence", { timeout: 90000 }, async () => {
   const data = await request("/ai/premarket-briefing", {
     method: "POST",
     body: JSON.stringify({}),

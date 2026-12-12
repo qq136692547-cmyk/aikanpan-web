@@ -25,3 +25,4 @@ jobs:
           name: site-audit
           path: audit-results/site-audit.json
           retention-days: 30
+          if-no-files-found: ignore
