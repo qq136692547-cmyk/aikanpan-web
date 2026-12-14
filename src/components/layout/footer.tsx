@@ -16,6 +16,7 @@ export function Footer({ dataSource = "第三方行情源" }: { dataSource?: str
             <a href="/market/limit-up/" className="inline-flex min-h-11 items-center px-2 transition-colors hover:text-neo-primary md:min-h-8">涨停复盘</a>
             <a href="/market/fund-flow/" className="inline-flex min-h-11 items-center px-2 transition-colors hover:text-neo-primary md:min-h-8">资金流向</a>
             <a href="/market/temperature/" className="inline-flex min-h-11 items-center px-2 transition-colors hover:text-neo-primary md:min-h-8">市场温度</a>
+            <a href="/insights/" className="inline-flex min-h-11 items-center px-2 transition-colors hover:text-neo-primary md:min-h-8">数据解读</a>
             <a href="/about/" className="inline-flex min-h-11 items-center px-2 transition-colors hover:text-neo-primary md:min-h-8">关于</a>
             <a href="/api-docs/" className="inline-flex min-h-11 items-center px-2 transition-colors hover:text-neo-primary md:min-h-8">API</a>
             <a href="/privacy/" className="inline-flex min-h-11 items-center px-2 transition-colors hover:text-neo-primary md:min-h-8">隐私</a>

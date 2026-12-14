@@ -98,7 +98,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     {
       // 原创数据解读列表页。内容型入口：用固定日期，不用 now。
       url: SITE_URL + "/insights/",
-      lastModified: new Date("2026-11-22T09:00:00+08:00"),
+      lastModified: new Date("2026-12-14T21:30:00+08:00"),
       changeFrequency: "monthly",
       priority: 0.8,
     },

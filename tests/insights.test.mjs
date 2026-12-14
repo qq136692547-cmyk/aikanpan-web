@@ -17,6 +17,8 @@ const read = (p) => readFileSync(fileURLToPath(new URL(`../${p}`, import.meta.ur
 const SITEMAP = read("src/app/sitemap.ts");
 const DETAIL_PAGE = read("src/app/insights/[slug]/page.tsx");
 const SEO_STATUS = read("ops/seo_status.py");
+const HOME_CONTENT = read("src/components/home/home-content.tsx");
+const FOOTER = read("src/components/layout/footer.tsx");
 
 // ---------- (a) 数据层 ----------
 
@@ -142,4 +144,69 @@ test("SEO 监控：HUB_PATHS 必须含 /insights/（D3/D7 看第一跳）", () =
   const match = SEO_STATUS.match(/HUB_PATHS\s*=\s*\(([^)]*)\)/);
   assert.ok(match, "找不到 HUB_PATHS 定义");
   assert.ok(match[1].includes('"/insights/"'), "HUB_PATHS 缺 /insights/");
+});
+
+// ---------- (d) 合规与铁律 10（全篇护栏）----------
+
+const FORBIDDEN_COMPLIANCE = [
+  "买入",
+  "卖出",
+  "加仓",
+  "减仓",
+  "目标价",
+  "建议持有",
+  "值得关注",
+  "布局",
+  "增持",
+  "减持",
+  "AI 诊断",
+  "AI诊断",
+];
+
+test("INSIGHTS：全篇不得出现合规禁用词与 /stock/ 链接", () => {
+  for (const item of INSIGHTS) {
+    const serialized = [
+      item.title,
+      item.description,
+      item.keywords.join(" "),
+      item.body,
+      ...(item.faq ?? []).flatMap((qa) => [qa.question, qa.answer]),
+      ...(item.references ?? []).map((ref) => ref.label),
+    ].join("\n");
+    for (const word of FORBIDDEN_COMPLIANCE) {
+      assert.ok(!serialized.includes(word), `${item.slug} 出现禁用词：${word}`);
+    }
+    assert.ok(!item.body.includes("/stock/"), `${item.slug} 正文违背铁律 10 包含 /stock/`);
+    for (const ref of item.references ?? []) {
+      assert.ok(!ref.url.includes("/stock/"), `${item.slug} references 违背铁律 10 包含 /stock/`);
+    }
+  }
+});
+
+// ---------- (e) 新增两篇文章核实数字 ----------
+
+test("跌停分布篇：必须使用经服务器快照核实的统计数字", () => {
+  const article = INSIGHTS.find((item) => item.slug === "limit-down-count-and-ratio");
+  assert.ok(article, "缺少 limit-down-count-and-ratio 文章");
+  for (const token of ["71 个", "12.5 家", "19 家", "30 家", "33.5 家", "104 家", "71.8 分位", "3.19", "1.97"]) {
+    assert.ok(article.body.includes(token), `正文缺少核实数字：${token}`);
+  }
+});
+
+test("行业轮动篇：必须使用经服务器快照核实的统计数字", () => {
+  const article = INSIGHTS.find((item) => item.slug === "sector-rotation-persistence");
+  assert.ok(article, "缺少 sector-rotation-persistence 文章");
+  for (const token of ["34 个交易日", "33 组", "29 个", "18 个", "3.0%", "21.2%", "27.3%", "42.4%", "1.18"]) {
+    assert.ok(article.body.includes(token), `正文缺少核实数字：${token}`);
+  }
+});
+
+// ---------- (f) 消除 /insights/ 孤岛内链护栏 ----------
+
+test("首页 HomeContent 与全站 Footer 必须链向 /insights/", () => {
+  assert.match(HOME_CONTENT, /import\s*\{\s*INSIGHTS\s*\}\s*from\s*"@\/lib\/insights-data"/);
+  assert.ok(HOME_CONTENT.includes('href="/insights/"'), "HomeContent 缺少 /insights/ 列表入口");
+  assert.match(HOME_CONTENT, /\/insights\/\$\{[^}]+\.slug\}\//);
+  assert.ok(FOOTER.includes('href="/insights/"'), "Footer 缺少 /insights/ 入口");
+  assert.match(DETAIL_PAGE, /otherInsights/);
 });

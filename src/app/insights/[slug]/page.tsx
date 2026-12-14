@@ -58,6 +58,7 @@ export default async function InsightDetailPage({
   const insight = INSIGHTS.find((item) => item.slug === slug);
   if (!insight) notFound();
 
+  const otherInsights = INSIGHTS.filter((item) => item.slug !== insight.slug);
   const url = `https://aikanpan.top/insights/${slug}/`;
 
   return (
@@ -104,6 +105,35 @@ export default async function InsightDetailPage({
 
       {insight.references && insight.references.length > 0 && (
         <GeoReferences items={[...insight.references]} />
+      )}
+
+      {otherInsights.length > 0 && (
+        <MarketPageSection title="更多数据解读" className="mt-4">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            {otherInsights.map((item) => (
+              <Link
+                key={item.slug}
+                href={`/insights/${item.slug}/`}
+                className="neo-card-sm p-3 transition-all hover:-translate-y-0.5"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="neo-chip px-2 py-0.5 text-[10px] text-neo-mid">
+                    {item.category}
+                  </span>
+                  <time dateTime={item.datePublished} className="text-[10px] text-neo-dim">
+                    {item.datePublished.slice(0, 10)}
+                  </time>
+                </div>
+                <h3 className="mt-1.5 text-[13px] font-semibold leading-snug text-neo-ink">
+                  {item.title}
+                </h3>
+                <p className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-neo-mid">
+                  {item.description}
+                </p>
+              </Link>
+            ))}
+          </div>
+        </MarketPageSection>
       )}
 
       <div className="mt-4 text-[11px] text-neo-mid">

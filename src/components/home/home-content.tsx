@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { INSIGHTS } from "@/lib/insights-data";
 
 /**
  * 首页 SEO 内容区 —— 为 AI 搜索引擎提供可引用的结构化内容。
@@ -41,6 +42,32 @@ export function HomeContent() {
           <li className="flex gap-3"><span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand/20 text-xs font-bold text-brand">4</span><span><strong className="text-neo-ink">选股时</strong>：在搜索页输入股票代码，获取 AI 结构化解读和评分</span></li>
           <li className="flex gap-3"><span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand/20 text-xs font-bold text-brand">5</span><span><strong className="text-neo-ink">睡前</strong>：在研究台更新投资论点，美股夜盘数据次日同步</span></li>
         </ol>
+      </div>
+
+      <div className="neo-card p-6">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="text-base font-bold text-neo-ink">原创数据解读</h2>
+          <Link href="/insights/" className="text-xs text-brand hover:opacity-80">查看全部 →</Link>
+        </div>
+        <p className="mt-1.5 text-xs text-neo-dim">
+          基于爱看盘每日复盘快照的统计拆解，把孤立的数字放回历史分布里看。
+        </p>
+        <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-3">
+          {INSIGHTS.map((item) => (
+            <Link
+              key={item.slug}
+              href={`/insights/${item.slug}/`}
+              className="neo-card-sm block p-3.5 transition-all hover:-translate-y-0.5"
+            >
+              <div className="flex items-center justify-between gap-2 text-[11px] text-neo-dim">
+                <span>{item.category}</span>
+                <time dateTime={item.datePublished}>{item.datePublished.slice(0, 10)}</time>
+              </div>
+              <h3 className="mt-1.5 text-sm font-semibold leading-snug text-neo-ink">{item.title}</h3>
+              <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-neo-mid">{item.description}</p>
+            </Link>
+          ))}
+        </div>
       </div>
 
       <div className="neo-card p-6">
